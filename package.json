@@ -1,0 +1,9 @@
+{
+  "name": "tablytsi-5-klas-server",
+  "version": "1.0.0",
+  "description": "Сервер самостійного уроку «Таблиці» (5 клас): прогрес учнів наживо, оцінки, збереження в JSON",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

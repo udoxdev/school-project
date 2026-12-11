@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таблиці: пригода в 7 рівнях</title>
+<meta name="claude:search" content="Самостійний інтерактивний урок інформатики для 5 класу про таблиці в текстових документах. Учень вводить ім’я, читає короткі пояснення й проходить 7 рівнів із завданнями та автоперевіркою, збирає зірки й словничок термінів і наприкінці бачить оцінку з 12 балів. Схоже на навчальну гру-квест із картою рівнів.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#16213b;--muted:#5d6880;--line:#e2e7f0;--teal:#169c8f;--teal-l:#e5f6f3;--amber:#f2a93b;--amber-l:#fff4e1;--red:#e0524b;--red-l:#fdeceb;--violet:#7b61ff;--violet-l:#f0edff;--blue:#2f6feb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif}
+button{font:inherit;cursor:pointer}
+.app{max-width:900px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+header h1{font-size:20px;margin:0;flex:1}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}
+.prog{height:10px;background:#dde3ee;border-radius:5px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#3cc7b8);width:0;transition:width .4s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 20px rgba(22,33,59,.06)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
+.lvl{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card);text-align:left;color:var(--ink);position:relative;min-height:118px}
+.lvl .ic{font-size:30px}
+.lvl b{display:block;font-size:15px;margin-top:4px}
+.lvl small{color:var(--muted)}
+.lvl .st{position:absolute;top:10px;right:12px;font-size:15px;letter-spacing:1px}
+.lvl.done{border-color:var(--teal);background:var(--teal-l)}
+.lvl.cur{border-color:var(--amber);box-shadow:0 0 0 4px var(--amber-l)}
+.lvl.lock{opacity:.5;cursor:not-allowed}
+.lvl.lock .ic{filter:grayscale(1)}
+h2{margin:0 0 4px;font-size:24px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.read p{margin:0 0 12px}
+.read b{color:#0e6f66}
+.note{background:var(--amber-l);border-left:5px solid var(--amber);border-radius:10px;padding:10px 14px;margin:10px 0}
+.write{background:#fff8ec;border-left:5px solid var(--ink);border-radius:10px;padding:10px 14px;margin:10px 0}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:12px 20px;font-weight:800;font-size:16px}
+.btn.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.amb{background:var(--amber);color:#1b1b1b}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.task{margin-top:14px;padding:16px;border-radius:14px;background:#f8fafc;border:1.5px dashed #c9d3e3}
+.task h3{margin:0 0 8px;font-size:18px}
+.fb{margin-top:10px;font-weight:700;min-height:24px}
+.fb.ok{color:var(--teal)}.fb.no{color:var(--red)}
+table.t{border-collapse:collapse;margin:10px 0;max-width:100%}
+table.t td,table.t th{border:2px solid #9aa7bd;padding:8px 12px;min-width:56px;text-align:center;font-size:15px}
+table.t th{background:#e8eef8}
+table.click td,table.click th{cursor:pointer}
+table.click td:hover,table.click th:hover{background:var(--amber-l)}
+.hit{background:#c9f0ea!important}.miss{background:var(--red-l)!important}
+.hl-row td,.hl-row th{background:#e6f0ff}
+.hl-col{background:#fff1d6!important}
+.hl-cell{background:#ffd9a0!important;outline:3px solid var(--amber)}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink)}
+.opt.good{border-color:var(--teal);background:var(--teal-l)}.opt.bad{border-color:var(--red);background:var(--red-l)}
+.yn{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.yn .bb{display:flex;gap:6px}
+.yn button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:700;color:var(--ink)}
+.yn.good{border-color:var(--teal);background:var(--teal-l)}.yn.bad{border-color:var(--red);background:var(--red-l)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink)}
+.chip.used{opacity:.35}
+.seq{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.seq div{background:var(--teal-l);border-radius:10px;padding:8px 12px;font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tools button{background:var(--violet-l);border:2px solid #d5ccff;color:#3d2a99;border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px}
+.tools button.on{background:var(--violet);color:#fff}
+.sample{display:inline-block;vertical-align:top;margin-right:14px}
+.fill input{width:120px;padding:6px;border:2px solid var(--line);border-radius:8px;font:inherit;font-size:15px;text-align:center}
+.fill input.good{border-color:var(--teal);background:var(--teal-l)}.fill input.bad{border-color:var(--red);background:var(--red-l)}
+.guess{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.guess input{width:220px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font:inherit;text-transform:uppercase}
+.pg{display:inline-block;background:#e0f5ff;color:#0b6a8f;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.big{font-size:42px;text-align:center}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.term{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.term b{color:var(--teal)}
+.term.locked{color:#aab3c4;border-style:dashed}
+.cert{border:4px double var(--teal);border-radius:20px;padding:22px;text-align:center;background:linear-gradient(#fff,#f2fbf9)}
+.cert h2{font-size:28px}
+.stars{font-size:30px;letter-spacing:4px}
+.grade{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:8px 0 2px}
+.grade span{font-size:96px;font-weight:900;line-height:1;color:var(--teal)}
+.grade small{font-size:30px;font-weight:800;color:var(--muted)}
+.glvl{font-size:20px;font-weight:800;margin-bottom:8px}
+input.name{font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;width:100%;max-width:360px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.nb{position:relative;background:#fffef8;border:1px solid #e6dfc8;border-radius:10px;padding:14px 16px 14px 46px;margin:10px 0;
+  background-image:linear-gradient(90deg,transparent 34px,#f3a6a6 34px,#f3a6a6 36px,transparent 36px),repeating-linear-gradient(#fffef8 0 33px,#c9d8ee 33px 34px);
+  font:22px/34px "Segoe Print","Bradley Hand","Comic Sans MS","Marker Felt",cursive;color:#1f3a8a}
+.nb .c{text-align:center}.nb .r{text-align:right}
+.nb u{text-decoration:none;border-bottom:3px solid var(--amber)}
+.chk{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0;cursor:pointer;font-weight:600}
+.chk input{width:24px;height:24px;accent-color:var(--teal)}
+.chk.on{border-color:var(--teal);background:var(--teal-l)}
+.gapw{display:inline-block;min-width:90px;border-bottom:3px dashed var(--amber);text-align:center;color:var(--amber)}
+textarea.ref{width:100%;min-height:90px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}
+.nbpill{background:var(--amber-l);border:1px solid #f3d6a4}
+.lock{display:none;position:fixed;inset:0;z-index:50;background:#16213b;color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px}
+body.locked .lock{display:flex}
+body.locked .app{display:none}
+.lock .in{max-width:520px}
+.lock .ico{font-size:96px;line-height:1.1}
+.lock h2{font-size:34px;margin:10px 0 6px}
+.lock p{font-size:19px;opacity:.85;margin:6px 0}
+.lock .res{background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;margin-top:16px;font-size:20px;font-weight:700}
+.lock .res big{display:block;font-size:64px;line-height:1.1;color:#5fe0d0}
+.lock.paused{background:#2b2350}.lock.stopped{background:#0f3d3a}
+@keyframes breathe{50%{transform:scale(1.08)}}
+.lock.paused .ico{animation:breathe 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.lock.paused .ico{animation:none}}
+#warn{position:fixed;left:50%;top:12px;transform:translate(-50%,-150%);z-index:60;width:min(92vw,520px);background:#c0392b;color:#fff;border-radius:16px;padding:14px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .3s;text-align:center}
+#warn.on{transform:translate(-50%,0)}
+#warn big{display:block;font-size:22px}
+.stepnav{display:flex;gap:6px;margin:8px 0 12px}
+.stepnav span{flex:1;height:6px;border-radius:3px;background:#dde3ee}.stepnav span.on{background:var(--amber)}
+@media (max-width:560px){h2{font-size:21px}.card{padding:15px}table.t td,table.t th{padding:6px 7px;min-width:40px;font-size:13.5px}.fill input{width:88px}}
+@media print{header,.prog,.row,.map,.toast{display:none!important}body{background:#fff}.card{box-shadow:none;border:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>📋 Таблиці в текстових документах</h1>
+    <span class="pill" id="who">👤 —</span>
+    <span class="pill" id="score">⭐ 0</span>
+    <span class="pill nbpill" id="nbp"></span>
+    <span class="pill" id="net" style="display:none"></span>
+  </header>
+  <div class="prog"><i id="bar"></i></div>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="lock" id="lock"></div>
+<div id="warn" role="alert"></div>
+<script>
+try{
+/* ======== ДАНІ УРОКУ ======== */
+const PAGE = "§ 18, с. 93–98";
+const LEVELS = [
+ {id:"l1", ic:"🧱", title:"З чого складається таблиця", term:["Таблиця","спосіб подання даних у рядках і стовпцях."],
+  read:[`<p>Подивись на розклад уроків, турнірну таблицю чи журнал оцінок. Усе це — <b>таблиці</b>. Таблиця допомагає розкласти дані «по поличках», щоб їх було легко знайти й порівняти.</p>
+  <p>Таблиця складається з <b>рядків</b> (вони йдуть горизонтально, зліва направо) і <b>стовпців</b> (вертикально, згори вниз). Місце, де рядок перетинається зі стовпцем, називають <b>клітинкою</b>.</p>
+  <p>Перший рядок часто містить назви стовпців. Його називають <b>рядком заголовків</b> і виділяють жирним шрифтом або кольором.</p>
+  <div class="write">✍️ <b>Запиши в зошит:</b> таблиця складається з рядків, стовпців і клітинок.</div>`],
+  task:{type:"clickcell", title:"Натискай на таблиці, що просять", table:[["День","1 урок","2 урок","3 урок"],["Пн","Математика","Українська","Інформатика"],["Вт","Англійська","Математика","Музика"],["Ср","Природа","Читання","Фізкультура"]],
+   steps:[{q:"Натисни на клітинку, де написано «Інформатика»", r:1,c:3},{q:"Натисни на будь-яку клітинку рядка заголовків", r:0},{q:"Натисни на клітинку на перетині рядка «Вт» і стовпця «2 урок»", r:2,c:2},{q:"Натисни на будь-яку клітинку в стовпці «3 урок»", c:3},{q:"Який урок у середу першим? Натисни на нього", r:3,c:1}]}},
+ {id:"l2", ic:"🤔", title:"Навіщо потрібні таблиці", term:["Рядок заголовків","перший рядок таблиці з назвами стовпців."],
+  read:[`<p>Таблиці потрібні, коли є <b>однакові дані про кілька об’єктів</b>: оцінки кількох учнів, ціни кількох товарів, погода на кілька днів.</p>
+  <p>Порівняй: «Оля отримала 10, Максим — 8, Іра — 11» і таблицю з двома стовпцями «Ім’я» та «Оцінка». У таблиці все видно одразу, а ще її легко доповнити.</p>
+  <p>А от вірш, лист другові чи казку в таблицю не записують — там немає повторюваних даних.</p>
+  <div class="note">💡 Підказка: якщо хочеться сказати «для кожного…» — швидше за все, потрібна таблиця.</div>`],
+  task:{type:"yesno", title:"Таблиця потрібна чи ні?", items:[["Розклад уроків на тиждень",1],["Вірш про зиму",0],["Оцінки 5 учнів з 3 предметів",1],["Лист бабусі",0],["Погода на 7 днів",1],["Казка «Рукавичка»",0],["Ціни на морозиво в магазині",1]]}},
+ {id:"l3", ic:"➕", title:"Як вставити таблицю", term:["Клітинка","місце перетину рядка і стовпця."],
+  read:[`<p>Щоб вставити таблицю в документ, спершу постав <b>курсор</b> туди, де вона має з’явитися.</p>
+  <p>Відкрий вкладку <b>«Вставлення»</b> і натисни кнопку <b>«Таблиця»</b>. З’явиться сітка з квадратиків: проведи мишею, обираючи потрібну кількість <b>стовпців</b> і <b>рядків</b>, і клацни. Або обери «Вставити таблицю…» і введи числа вручну.</p>
+  <p>Щоб перейти до наступної клітинки, натискай <b>Tab</b>. Якщо натиснути Tab в останній клітинці — таблиця сама додасть новий рядок!</p>
+  <div class="write">✍️ <b>Запиши в зошит:</b> Вставлення → Таблиця → обрати стовпці й рядки. Tab — до наступної клітинки.</div>`],
+  task:{type:"order", title:"Розстав кроки в правильному порядку", hint:"Натискай кроки по черзі — від першого до останнього.",
+   items:["Поставити курсор у потрібне місце","Відкрити вкладку «Вставлення»","Натиснути кнопку «Таблиця»","Обрати кількість стовпців і рядків","Ввести дані, переходячи клавішею Tab"]}},
+ {id:"l4", ic:"🛠️", title:"Змінюємо таблицю", term:["Об’єднання клітинок","перетворення кількох клітинок на одну."],
+  read:[`<p>Готову таблицю можна змінювати — це <b>редагування таблиці</b>. Клацни правою кнопкою миші в клітинці, і з’явиться меню.</p>
+  <p>Можна <b>вставити</b> рядок вище чи нижче, стовпець ліворуч чи праворуч, а також <b>видалити</b> зайві рядки й стовпці.</p>
+  <p>Кілька сусідніх клітинок можна <b>об’єднати</b> в одну — так роблять заголовок над усією таблицею. А одну клітинку можна <b>розділити</b> на кілька. Ширину стовпця змінюють, перетягуючи його межу мишею.</p>
+  <div class="note">💡 У Word ці команди є також на вкладці <b>«Макет»</b>, що з’являється, коли курсор у таблиці.</div>`],
+  task:{type:"editor", title:"Конструктор таблиці", goal:"Зроби таблицю з <b>4 рядків</b> і <b>3 стовпців</b>, а клітинки першого рядка <b>об’єднай</b> в одну (для назви таблиці).", rows:2, cols:2, target:{rows:4, cols:3, merged:true}}},
+ {id:"l5", ic:"🎨", title:"Оформлюємо таблицю", term:["Межі таблиці","лінії, що відділяють клітинки."],
+  read:[`<p>Щоб таблиця була гарною й зручною, її <b>форматують</b>. Можна змінити <b>межі</b> — лінії між клітинками: їх колір, товщину чи прибрати зовсім.</p>
+  <p><b>Заливка</b> — це колір фону клітинки. Рядок заголовків часто заливають кольором і пишуть жирним шрифтом. Текст у клітинках можна <b>вирівнювати</b>: ліворуч, по центру, праворуч.</p>
+  <p>Ще простіше — обрати готовий <b>стиль таблиці</b> на вкладці «Конструктор таблиць»: одним клацанням змінюються і межі, і кольори.</p>
+  <div class="write">✍️ <b>Запиши в зошит:</b> форматування таблиці: межі, заливка, вирівнювання, стиль.</div>`],
+  task:{type:"style", title:"Оформи таблицю так, як на зразку"}},
+ {id:"l6", ic:"✏️", title:"Заповни таблицю", term:["Стовпець","вертикальний ряд клітинок."],
+  read:[`<p>Час попрацювати з даними! Прочитай текст і заповни таблицю.</p>
+  <p class="note">«Учні 5-А класу вимірювали температуру на шкільному подвір’ї. У <b>понеділок</b> вранці було <b>-3</b> градуси, а вдень <b>+1</b>. У <b>вівторок</b> вранці <b>-5</b>, вдень <b>-2</b>. У <b>середу</b> вранці <b>0</b>, а вдень <b>+4</b>.»</p>
+  <p>Записуй лише числа (зі знаком мінус, якщо холодно). Плюс можна не писати.</p>`],
+  task:{type:"fill", title:"Заповни таблицю спостережень", head:["День","Вранці","Вдень"], rows:[["Понеділок","-3","1"],["Вівторок","-5","-2"],["Середа","0","4"]],
+   extra:{q:"Який день був найтеплішим удень?", opts:["Понеділок","Вівторок","Середа"], a:2}}},
+ {id:"l7", ic:"🏆", title:"Бос-рівень: перевір себе", term:["Рядок","горизонтальний ряд клітинок."],
+  read:[`<p>Останній рівень! Тут питання з усього уроку і завдання <b>«Відгадай слово»</b>.</p>
+  <p>Відповіді на «Відгадай слово» шукай у підручнику: <span class="pg">📖 ${PAGE}</span></p>
+  <div class="note">💡 Не поспішай: за кожну помилку зникає зірочка.</div>`],
+  task:{type:"boss", title:"Фінальне випробування",
+   quiz:[["Як називається місце перетину рядка і стовпця?",["стовпець","клітинка","межа"],1],
+         ["Яка клавіша переводить до наступної клітинки?",["Enter","Tab","Delete"],1],
+         ["На якій вкладці кнопка «Таблиця»?",["Основне","Вставлення","Вигляд"],1],
+         ["Колір фону клітинки — це…",["межа","заливка","шрифт"],1],
+         ["Що зробити, щоб назва була над усією таблицею?",["об’єднати клітинки першого рядка","видалити стовпець","натиснути Enter"],0]],
+   guess:[["Вертикальний ряд клітинок","СТОВПЕЦЬ"],["Лінії, що відділяють клітинки","МЕЖІ"],["Перетворення кількох клітинок на одну — …","ОБ’ЄДНАННЯ"]]}}
+];
+/* ======== СТАН ======== */
+const GAPS={"l1": {"t": "Таблиця — спосіб подання даних у рядках і ___.", "a": "стовпцях", "o": ["абзацах", "малюнках"]}, "l2": {"t": "Рядок заголовків — ___ рядок таблиці з назвами стовпців.", "a": "перший", "o": ["останній", "середній"]}, "l3": {"t": "Клітинка — місце ___ рядка і стовпця.", "a": "перетину", "o": ["початку", "кінця"]}, "l4": {"t": "Об’єднання клітинок — перетворення кількох клітинок на ___.", "a": "одну", "o": ["дві", "таблицю"]}, "l5": {"t": "Межі таблиці — ___, що відділяють клітинки.", "a": "лінії", "o": ["кольори", "літери"]}, "l6": {"t": "Стовпець — ___ ряд клітинок.", "a": "вертикальний", "o": ["горизонтальний", "косий"]}, "l7": {"t": "Рядок — ___ ряд клітинок.", "a": "горизонтальний", "o": ["вертикальний", "круглий"]}};
+const TOPIC="Таблиці в текстових документах";
+const NB_TOTAL=LEVELS.length+2;
+function nbCount(){const n=S.nb||{};return (n.topic?1:0)+LEVELS.filter(l=>n[l.id]).length+(n.sum?1:0)}
+const KEY="5klas-tablytsi-v1";
+let S;
+const newId=()=>"s-"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function fresh(){return {id:newId(),name:"",cls:"",stars:{},mist:{},nb:{},reflect:"",start:Date.now(),finish:null}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(!o.id)o.id=newId();if(!o.mist)o.mist={};if(!o.nb)o.nb={};if(o.reflect==null)o.reflect="";return o}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} sync(); applyLesson()}
+/* ---- синхронізація з сервером учителя ---- */
+let ONLINE=false, POS={current:null,phase:"map"}, syncT=null, SRV=null, LESSON=null;
+/* Учитель керує уроком: очікування / іде / пауза / завершено */
+function applyLesson(){
+  const lock=document.getElementById("lock"); if(!lock)return;
+  const st=ONLINE&&LESSON?LESSON.state:"running";
+  const show=st==="paused"||st==="stopped"||(st==="waiting"&&S.name);
+  document.body.classList.toggle("locked",!!show);
+  if(!show){ lock.innerHTML=""; return; }
+  lock.className="lock "+st;
+  if(st==="waiting") lock.innerHTML=`<div class="in"><div class="ico">⏳</div><h2>Чекаємо на вчителя</h2><p>${esc(S.name)}, ти в списку класу ✅</p><p>Урок почнеться, коли вчитель натисне «Почати». Приготуй зошит і ручку ✍️</p></div>`;
+  else if(st==="paused") lock.innerHTML=`<div class="in"><div class="ico">⏸️</div><h2>Пауза</h2><p>Відклади пристрій і подивись на вчителя 👀</p><p>Урок продовжиться автоматично.</p></div>`;
+  else { const tot=totalStars(), done=doneCount()===LEVELS.length, base=grade12(tot,LEVELS.length*3), adj=SRV?SRV.adj||0:0, g=Math.max(1,Math.min(12,base+adj));
+    lock.innerHTML=`<div class="in"><div class="ico">🏁</div><h2>Урок завершено</h2><p>${esc(S.name||"")}${S.cls?" · "+esc(S.cls):""}</p>
+    <div class="res">${done?`<big>${g} / 12</big>`:""}⭐ ${tot} / ${LEVELS.length*3} зірок · пройдено ${doneCount()} з ${LEVELS.length} рівнів<br>✍️ Зошит: ${nbCount()} / ${NB_TOTAL}${adj?`<br>${adj>0?"😊 За чемність: +"+adj:"🔊 За шум: "+adj}`:""}</div>
+    <p style="margin-top:14px">Покажи цей екран учителю 👩‍🏫</p></div>`; }
+}
+/* Контроль фокуса: учитель бачить, скільки разів учень залишав сторінку */
+let isAway=false, blurT=null;
+function focusSend(ev,beacon){
+  const body=JSON.stringify({id:S.id,ev});
+  if(beacon&&navigator.sendBeacon){ try{ if(navigator.sendBeacon("/api/focus",new Blob([body],{type:"application/json"})))return Promise.resolve(null); }catch(e){} }
+  return fetch("/api/focus",{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:true}).then(r=>r.json()).catch(()=>null);
+}
+function goAway(){ clearTimeout(blurT); if(isAway||!ONLINE||!S.name||!LESSON||LESSON.state!=="running")return; isAway=true; focusSend("leave",true); }
+function goBack(){ clearTimeout(blurT); if(!isAway)return; isAway=false;
+  focusSend("back").then(j=>{ if(!j||j.awayMs==null)return; const w=document.getElementById("warn");
+    w.innerHTML=`<big>⚠ Ти залишав(ла) сторінку уроку</big>Учитель це бачить. Кількість разів: <b>${j.away}</b>`;
+    w.classList.add("on"); clearTimeout(w._t); w._t=setTimeout(()=>w.classList.remove("on"),5000); }); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden)goAway(); else goBack(); });
+window.addEventListener("blur",()=>{ clearTimeout(blurT); blurT=setTimeout(goAway,600); });
+window.addEventListener("focus",goBack);
+window.addEventListener("pagehide",goAway);
+function listenLesson(){
+  try{ const es=new EventSource("/api/stream");
+    es.addEventListener("lesson",e=>{ const prev=LESSON&&LESSON.state; LESSON=JSON.parse(e.data);
+      if(prev&&prev!==LESSON.state){ if(LESSON.state==="running") toast(prev==="paused"?"▶ Продовжуємо!":"🚀 Урок почався!"); push(); }
+      applyLesson(); });
+  }catch(e){}
+}
+function sync(){ if(!ONLINE||!S.name)return; clearTimeout(syncT); syncT=setTimeout(push,150); }
+function push(){ fetch("/api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.id,name:S.name,cls:S.cls,stars:S.stars,mistakes:S.mist,nb:S.nb,reflect:S.reflect,current:POS.current,phase:POS.phase})})
+  .then(r=>{setNet(r.ok); return r.ok?r.json():null}).then(j=>{ if(!j)return; const was=SRV;
+    SRV={grade:j.grade,base:j.base,adj:j.adj||0};
+    if(was&&was.adj!==SRV.adj) toast(SRV.adj>was.adj?"😊 Учитель додав бал за чемність":"🔊 Учитель зняв бал за шум");
+    if((!was||was.adj!==SRV.adj||was.grade!==SRV.grade)&&$("#gval"))cert(true); applyLesson(); }).catch(()=>setNet(false)); }
+function setNet(ok){ const n=document.getElementById("net"); if(!n)return; n.textContent=ok?"🟢 Учитель бачить прогрес":"🟠 Немає зв’язку з сервером"; n.style.display=ONLINE?"":"none"; }
+function where(current,phase){ POS={current,phase}; sync(); }
+function detectServer(){ if(!/^https?:$/.test(location.protocol))return Promise.resolve(false);
+  return fetch("/api/ping",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.lesson)LESSON=j.lesson; return !!(j&&j.ok); }).catch(()=>false); }
+const $=s=>document.querySelector(s), V=()=>$("#view");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1500)}
+function totalStars(){return Object.values(S.stars).reduce((a,b)=>a+b,0)}
+function doneCount(){return LEVELS.filter(l=>S.stars[l.id]).length}
+function head(){ $("#who").textContent="👤 "+(S.name||"—"); $("#score").textContent="⭐ "+totalStars()+" / "+LEVELS.length*3; if($("#nbp"))$("#nbp").textContent="✍️ Зошит "+nbCount()+" / "+NB_TOTAL; $("#bar").style.width=(doneCount()/LEVELS.length*100)+"%"; }
+function starsFor(m){return m===0?3:m<=2?2:1}
+function starStr(n){return "★".repeat(n)+"☆".repeat(3-n)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ======== ЕКРАНИ ======== */
+function start(){
+  V().innerHTML=`<div class="card"><div class="big">📋🧭</div><h2 style="text-align:center">Пригода «Таблиці» — 7 рівнів</h2>
+  <p style="text-align:center;color:var(--muted)">Ти проходиш урок сам: читаєш, виконуєш завдання і відкриваєш наступний рівень. За кожен рівень — до 3 ⭐. Наприкінці отримаєш оцінку з 12 балів і покажеш її вчителю.</p>
+  <div class="row" style="justify-content:center"><input class="name" id="nm" placeholder="Твоє прізвище та ім’я" value="${esc(S.name)}"></div>
+  <div class="row" style="justify-content:center"><input class="name" id="cl" placeholder="Клас, наприклад 5-А" value="${esc(S.cls||"")}" style="max-width:200px"></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="go">Почати ▶</button></div>
+  <p style="text-align:center;font-size:14px;color:var(--muted)">Тобі знадобиться підручник (${PAGE}) і зошит.</p></div>`;
+  $("#go").onclick=()=>{const n=$("#nm").value.trim(); if(n.length<3){toast("Напиши прізвище та ім’я");return} S.name=n; S.cls=$("#cl").value.trim().slice(0,12); if(!S.start)S.start=Date.now(); save(); head(); if(S.nb.topic)map(); else topic();};
+  $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+}
+/* ======== ЗОШИТ ======== */
+function checklist(items,el,onAll){
+  el.innerHTML=items.map((t,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"><span>${t}</span></label>`).join("");
+  const boxes=[...el.querySelectorAll("input")];
+  boxes.forEach(b=>b.onchange=()=>{b.parentNode.classList.toggle("on",b.checked); onAll(boxes.every(x=>x.checked));});
+}
+function topic(){
+  where(null,"notebook");
+  const d=new Date().toLocaleDateString("uk-UA",{day:"numeric",month:"long"});
+  V().innerHTML=`<div class="card"><div class="eyebrow">✍️ Робота в зошиті · крок 1</div><h2>Відкрий зошит і запиши тему уроку</h2>
+  <p style="margin:0;color:var(--muted)">Перепиши так, як на зразку. Потім познач кожен рядок.</p>
+  <div class="nb"><div class="r">${d}</div><div class="c">Класна робота</div><div class="c"><u>${TOPIC}</u></div></div>
+  <div id="cl"></div><div class="row"><button class="btn" id="ok" disabled>Записав(ла) — до карти ▶</button></div></div>`;
+  checklist(["Записав(ла) <b>дату</b>","Записав(ла) <b>«Класна робота»</b>","Записав(ла) <b>тему уроку</b>"],$("#cl"),all=>$("#ok").disabled=!all);
+  $("#ok").onclick=()=>{S.nb.topic=1; save(); head(); toast("✍️ Тему записано!"); map();};
+}
+function writeDef(i,next){
+  const L=LEVELS[i], G=GAPS[L.id], opts=[G.a,...G.o].sort(()=>Math.random()-.5);
+  V().innerHTML=`<div class="card"><div class="eyebrow">Рівень ${i+1} · пишемо в зошит</div><h2>✍️ Запиши визначення</h2><div class="stepnav"><span class="on"></span><span class="on"></span><span></span></div>
+  <p style="margin:0">Перепиши в зошит <b>акуратно</b>, підкресли термін:</p>
+  <div class="nb"><u>${L.term[0]}</u> — ${L.term[1]}</div>
+  <div class="row" id="r1"><button class="btn" id="wr">Я записав(ла) ✔</button></div><div id="chk"></div></div>`;
+  window.scrollTo(0,0); where(i,"write");
+  $("#wr").onclick=()=>{
+    $(".nb").style.display="none"; $("#r1").style.display="none";
+    $("#chk").innerHTML=`<div class="task"><h3>🙈 Визначення сховалось! Яке слово пропущено? Можеш підглянути у свій зошит.</h3>
+    <p style="font-size:19px">${G.t.replace("___",'<span class="gapw" id="gw">?</span>')}</p>
+    <div class="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${o}</button>`).join("")}</div><div class="fb" id="fb"></div></div>`;
+    $("#chk").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(b.dataset.o===G.a){ b.classList.add("good"); $("#gw").textContent=G.a; $("#gw").style.color="var(--teal)"; S.nb[L.id]=1; save(); head(); setTimeout(next,700); }
+      else { b.classList.add("bad"); $("#fb").className="fb no"; $("#fb").textContent="✗ Не те слово. Подивись у зошит!"; }
+    });
+  };
+}
+function summary(){
+  where(null,"notebook");
+  V().innerHTML=`<div class="card"><div class="eyebrow">✍️ Робота в зошиті · підсумок</div><h2>Останній крок перед оцінкою</h2>
+  <p style="margin:0">Допиши речення. Його побачить учитель 👩‍🏫</p>
+  <div class="nb">Сьогодні на уроці я навчився(лася)…</div>
+  <textarea class="ref" id="rf" maxlength="300" placeholder="наприклад: вставляти таблицю і об’єднувати клітинки">${esc(S.reflect||"")}</textarea>
+  <p style="margin:12px 0 0">Тепер запиши в зошит:</p>
+  <div class="nb">Підсумок: Сьогодні я навчився(лася) <span id="pv">…</span><br>Д/з: ${PAGE}, вивчити 7 термінів</div>
+  <div id="cl"></div><div class="row"><button class="btn amb" id="ok" disabled>📝 Дізнатися оцінку</button></div></div>`;
+  let allChecked=false; const upd=()=>{ const v=$("#rf").value.trim(); $("#pv").textContent=v||"…"; $("#ok").disabled=!(allChecked&&v.length>=10); };
+  $("#rf").oninput=upd; checklist(["Записав(ла) <b>підсумок</b>","Записав(ла) <b>домашнє завдання</b>"],$("#cl"),a=>{allChecked=a;upd();}); upd();
+  $("#ok").onclick=()=>{S.reflect=$("#rf").value.trim().slice(0,300); S.nb.sum=1; save(); head(); cert(true);};
+}
+function map(){
+  head(); where(null,"map");
+  const firstOpen=LEVELS.findIndex(l=>!S.stars[l.id]);
+  let h=`<div class="card"><h2>🗺️ Карта рівнів</h2><p style="margin:0;color:var(--muted)">Пройдено ${doneCount()} з ${LEVELS.length}. Рівні відкриваються по черзі.</p><div class="map">`;
+  LEVELS.forEach((l,i)=>{const st=S.stars[l.id]; const lock=i>0&&!S.stars[LEVELS[i-1].id]; const cls=st?"done":lock?"lock":(i===firstOpen?"cur":"");
+    h+=`<button class="lvl ${cls}" data-i="${i}" ${lock?"disabled":""}><span class="st">${st?starStr(st):lock?"🔒":""}</span><div class="ic">${l.ic}</div><small>Рівень ${i+1}</small><b>${l.title}</b></button>`});
+  h+=`</div><div class="row"><button class="btn sec" id="newst">👤 Новий учень</button><button class="btn sec" id="dict">📒 Мій словничок (${doneCount()}/${LEVELS.length})</button>${doneCount()===LEVELS.length?'<button class="btn amb" id="cert">📝 Моя оцінка</button>':''}</div></div>`;
+  V().innerHTML=h;
+  V().querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{if(!b.disabled)level(+b.dataset.i)});
+  $("#dict").onclick=dict; if($("#cert"))$("#cert").onclick=()=>cert();
+  $("#newst").onclick=()=>{ if(!confirmReset())return; if(ONLINE)fetch("/api/leave",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.id})}).catch(()=>{}); S=fresh(); save(); head(); start(); };
+}
+function dict(){
+  let h=`<div class="card"><h2>📒 Мій словничок</h2><p style="color:var(--muted);margin:0">Кожен пройдений рівень відкриває новий термін. Перепиши їх у зошит.</p><div class="terms">`;
+  LEVELS.forEach(l=>{const op=S.stars[l.id]; h+=op?`<div class="term"><b>${l.term[0]}</b> — ${l.term[1]}</div>`:`<div class="term locked">🔒 Пройди рівень «${l.title}»</div>`});
+  V().innerHTML=h+`</div><div class="row"><button class="btn sec" onclick="map()">⬅ До карти</button></div></div>`;
+}
+function level(i){
+  const L=LEVELS[i]; let page=0; const pages=L.read;
+  function readView(){
+    V().innerHTML=`<div class="card"><div class="eyebrow">Рівень ${i+1} · читаємо</div><h2>${L.ic} ${L.title}</h2><div class="stepnav"><span class="on"></span><span></span><span></span></div>
+    <div class="read">${pages[page]}</div><div class="row"><button class="btn sec" id="bk">⬅ Карта</button><button class="btn" id="nx">Я прочитав(ла) — до завдання ▶</button></div></div>`;
+    $("#bk").onclick=map; $("#nx").onclick=()=>S.nb[L.id]?taskView():writeDef(i,taskView); window.scrollTo(0,0); where(i,"read");
+  }
+  function taskView(){
+    V().innerHTML=`<div class="card"><div class="eyebrow">Рівень ${i+1} · завдання</div><h2>${L.ic} ${L.task.title}</h2><div class="stepnav"><span class="on"></span><span class="on"></span><span class="on"></span></div><div id="tk"></div>
+    <div class="row"><button class="btn sec" id="rd">📖 Перечитати теорію</button></div></div>`;
+    $("#rd").onclick=readView; TASKS[L.task.type](L.task, $("#tk"), m=>finish(i,m)); window.scrollTo(0,0); where(i,"task");
+  }
+  readView();
+}
+function finish(i,mistakes){
+  const L=LEVELS[i], st=starsFor(mistakes); if(st>=(S.stars[L.id]||0))S.mist[L.id]=mistakes; S.stars[L.id]=Math.max(S.stars[L.id]||0,st); POS={current:i,phase:"result"};
+  if(doneCount()===LEVELS.length&&!S.finish)S.finish=Date.now(); save(); head();
+  const last=i===LEVELS.length-1;
+  V().innerHTML=`<div class="card" style="text-align:center"><div class="big">🎉</div><h2>Рівень ${i+1} пройдено!</h2><div class="stars" style="color:var(--amber)">${starStr(st)}</div>
+  <p>Помилок: <b>${mistakes}</b>. ${st===3?"Ідеально!":st===2?"Добре! Можна ще краще.":"Рівень пройдено — перечитай теорію, щоб закріпити."}</p>
+  <div class="term" style="display:inline-block;text-align:left;margin:6px 0"><b>Новий термін у словничку:</b><br><b>${L.term[0]}</b> — ${L.term[1]}</div>
+  <div class="row" style="justify-content:center">${last?'<button class="btn amb" id="c">📝 Дізнатися оцінку</button>':'<button class="btn" id="n">Наступний рівень ▶</button>'}<button class="btn sec" id="m">🗺️ Карта</button><button class="btn sec" id="r">🔁 Пройти ще раз</button></div></div>`;
+  $("#m").onclick=map; $("#r").onclick=()=>level(i); if(last)$("#c").onclick=()=>cert(); else $("#n").onclick=()=>level(i+1);
+}
+function grade12(tot,max){return Math.max(1,Math.min(12,Math.round(tot*12/max)))}
+function levelName(g){return g>=10?"Високий рівень":g>=7?"Достатній рівень":g>=4?"Середній рівень":"Початковий рівень"}
+function cert(fromSummary){
+  if(doneCount()===LEVELS.length&&!(S.nb&&S.nb.sum)&&!fromSummary){ summary(); return; }
+  if(POS.phase!=="result")where(null,"result");
+  const t=S.finish&&S.start?Math.max(1,Math.round((S.finish-S.start)/60000)):null; const tot=totalStars(), max=LEVELS.length*3;
+  const done=doneCount()===LEVELS.length, base=grade12(tot,max), adj=ONLINE&&SRV?SRV.adj:0, g=Math.max(1,Math.min(12,base+adj));
+  const beh=adj?`<p style="margin:4px 0;font-weight:700;color:${adj>0?"var(--teal)":"#c0392b"}">${adj>0?"😊 Бали за чемність: +"+adj:"🔊 Знято за шум: "+adj}${done?` <span style="font-weight:400;color:var(--muted)">(за завдання — ${base})</span>`:""}</p>`:"";
+  let rows=LEVELS.map((l,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${l.ic} ${l.title}</td><td style="color:var(--amber)">${starStr(S.stars[l.id]||0)}</td></tr>`).join("");
+  V().innerHTML=`<div class="card cert"><div class="eyebrow">Результат · Інформатика · 5 клас</div><h2>${esc(S.name)}</h2>
+  <p>урок <b>«Таблиці в текстових документах»</b></p>
+  <div class="grade"><span id="gval">${done?g:"—"}</span><small>/ 12</small></div><div class="glvl">${done?levelName(g):"Пройди всі 7 рівнів"}</div>${beh}
+  <div class="stars" style="color:var(--amber);font-size:22px;letter-spacing:0">⭐ ${tot} / ${max} зірок</div>
+  <div class="stars" style="font-size:18px;letter-spacing:0;color:var(--ink)">✍️ Зошит: ${nbCount()} / ${NB_TOTAL} записів</div>
+  ${S.reflect?`<p style="font-style:italic;margin:8px 0">«Сьогодні я навчився(лася) ${esc(S.reflect)}»</p>`:""}
+  <table class="t" style="margin:12px auto"><tr><th>№</th><th>Рівень</th><th>Зірки</th></tr>${rows}</table>
+  <p style="color:var(--muted);font-size:14px">${new Date().toLocaleDateString("uk-UA")}${t?` · час проходження: ${t} хв`:""}</p>
+  <p style="font-size:14px;color:var(--muted)">Оцінка = зірки × 12 ÷ 21. Кожна помилка забирає зірку.${adj?" Учитель може додати або зняти бали за поведінку (від 1 до 12).":""}</p><p><b>Покажи цей екран учителю 👩‍🏫</b></p></div>
+  <div class="row"><button class="btn sec" onclick="map()">🗺️ Карта</button><button class="btn sec" onclick="dict()">📒 Словничок</button><button class="btn sec" id="rs">Почати спочатку</button></div>`;
+  $("#rs").onclick=()=>{ if(confirmReset()){ S={id:S.id,name:S.name,cls:S.cls,stars:{},mist:{},nb:{topic:S.nb&&S.nb.topic},reflect:"",start:Date.now(),finish:null}; save(); map(); } };
+}
+let resetArmed=false;
+function confirmReset(){ if(resetArmed){resetArmed=false;return true} resetArmed=true; toast("Натисни ще раз — прогрес буде стерто"); setTimeout(()=>resetArmed=false,2500); return false; }
+
+/* ======== ТИПИ ЗАВДАНЬ ======== */
+const TASKS={
+ clickcell(T,el,done){
+  let k=0,m=0;
+  function draw(){
+    const s=T.steps[k];
+    el.innerHTML=`<div class="task"><h3>Крок ${k+1} з ${T.steps.length}: ${s.q}</h3><div style="overflow:auto"><table class="t click">${T.table.map((r,ri)=>`<tr>${r.map((c,ci)=>`<${ri?"td":"th"} data-r="${ri}" data-c="${ci}">${c}</${ri?"td":"th"}>`).join("")}</tr>`).join("")}</table></div><div class="fb" id="fb"></div></div>`;
+    el.querySelectorAll("[data-r]").forEach(td=>td.onclick=()=>{const r=+td.dataset.r,c=+td.dataset.c;
+      const ok=(s.r===undefined||s.r===r)&&(s.c===undefined||s.c===c);
+      if(ok){td.classList.add("hit"); el.querySelector("#fb").className="fb ok"; el.querySelector("#fb").textContent="✓ Правильно!"; setTimeout(()=>{k++; if(k<T.steps.length)draw(); else done(m)},700)}
+      else{m++; td.classList.add("miss"); setTimeout(()=>td.classList.remove("miss"),600); el.querySelector("#fb").className="fb no";
+        el.querySelector("#fb").textContent= s.r!==undefined&&s.c!==undefined?"✗ Ні. Спершу знайди рядок, потім стовпець — клітинка на їх перетині.": s.r!==undefined?"✗ Ні. Рядок іде горизонтально, зліва направо.":"✗ Ні. Стовпець іде вертикально, згори вниз."}});
+  } draw();
+ },
+ yesno(T,el,done){
+  let m=0,left=T.items.length;
+  el.innerHTML=`<div class="task"><h3>Для кожного обери: таблиця потрібна чи ні?</h3>${T.items.map((it,i)=>`<div class="yn" data-i="${i}"><span>${it[0]}</span><span class="bb"><button data-v="1">Так 📋</button><button data-v="0">Ні 📝</button></span></div>`).join("")}<div class="fb" id="fb"></div></div>`;
+  el.querySelectorAll(".yn").forEach(row=>row.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(row.classList.contains("good"))return;
+    const ok=+b.dataset.v===T.items[+row.dataset.i][1];
+    if(ok){row.classList.add("good"); row.classList.remove("bad"); left--; if(!left)setTimeout(()=>done(m),500)}
+    else{m++; row.classList.add("bad"); el.querySelector("#fb").className="fb no"; el.querySelector("#fb").textContent="✗ Подумай: чи є тут однакові дані про кілька об’єктів?"}}));
+ },
+ order(T,el,done){
+  const sh=T.items.map((t,i)=>[t,i]).sort(()=>Math.random()-.5); let k=0,m=0;
+  el.innerHTML=`<div class="task"><h3>${T.hint}</h3><div class="chips">${sh.map(([t,i])=>`<button class="chip" data-i="${i}">${t}</button>`).join("")}</div><div class="seq" id="sq"></div><div class="fb" id="fb"></div></div>`;
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ if(b.classList.contains("used"))return;
+    if(+b.dataset.i===k){b.classList.add("used"); el.querySelector("#sq").insertAdjacentHTML("beforeend",`<div>${k+1}. ${b.textContent}</div>`); k++; el.querySelector("#fb").textContent=""; if(k===T.items.length)setTimeout(()=>done(m),600)}
+    else{m++; el.querySelector("#fb").className="fb no"; el.querySelector("#fb").textContent="✗ Не цей крок. Що треба зробити спочатку?"}});
+ },
+ editor(T,el,done){
+  let rows=T.rows, cols=T.cols, merged=false, m=0;
+  function draw(){
+    let h=`<div class="task"><h3>🎯 Мета:</h3><p style="margin:0 0 6px">${T.goal}</p><div class="tools">
+      <button data-a="ar">➕ Рядок</button><button data-a="dr">➖ Рядок</button><button data-a="ac">➕ Стовпець</button><button data-a="dc">➖ Стовпець</button>
+      <button data-a="mg" class="${merged?"on":""}">🔗 ${merged?"Роз’єднати":"Об’єднати"} 1-й рядок</button></div>
+      <div style="overflow:auto"><table class="t">`;
+    for(let r=0;r<rows;r++){ h+="<tr>"; if(r===0&&merged){h+=`<th colspan="${cols}">Назва таблиці</th>`} else for(let c=0;c<cols;c++)h+=r===0?`<th>&nbsp;</th>`:`<td>&nbsp;</td>`; h+="</tr>"; }
+    h+=`</table></div><p style="font-size:14px;color:var(--muted)">Зараз: <b>${rows}</b> рядки(ів) × <b>${cols}</b> стовпці(ів) ${merged?"· перший рядок об’єднано":""}</p>
+      <div class="row"><button class="btn" id="ck">Перевірити ✔</button></div><div class="fb" id="fb"></div></div>`;
+    el.innerHTML=h;
+    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+      if(a==="ar"&&rows<7)rows++; if(a==="dr"&&rows>1)rows--; if(a==="ac"&&cols<6)cols++; if(a==="dc"&&cols>1)cols--; if(a==="mg")merged=!merged; draw();});
+    el.querySelector("#ck").onclick=()=>{const t=T.target; const fb=el.querySelector("#fb");
+      if(rows===t.rows&&cols===t.cols&&merged===t.merged){fb.className="fb ok";fb.textContent="✓ Чудово!";setTimeout(()=>done(m),600)}
+      else{m++;fb.className="fb no";fb.textContent= rows!==t.rows?`✗ Рядків має бути ${t.rows}. Рядки — горизонтальні.`: cols!==t.cols?`✗ Стовпців має бути ${t.cols}. Стовпці — вертикальні.`:"✗ Не забудь об’єднати клітинки першого рядка."}};
+  } draw();
+ },
+ style(T,el,done){
+  const goal={fill:"#c9f0ea",bold:true,align:"center",border:"thick"}; let s={fill:"none",bold:false,align:"left",border:"thin"}, m=0;
+  const data=[["Тварина","Лапи"],["Кіт","4"],["Пташка","2"],["Павук","8"]];
+  const tb=(st,id)=>`<table class="t" id="${id}" style="${st.border==="thick"?"border:4px solid #16213b":""}">${data.map((r,ri)=>`<tr>${r.map(c=>ri?`<td style="text-align:${st.align};border-width:${st.border==="thick"?"3px":"1px"}">${c}</td>`:`<th style="background:${st.fill==="none"?"#fff":st.fill};font-weight:${st.bold?800:400};text-align:${st.align};border-width:${st.border==="thick"?"3px":"1px"}">${c}</th>`).join("")}</tr>`).join("")}</table>`;
+  function draw(){
+    el.innerHTML=`<div class="task"><div class="sample"><b>Зразок</b>${tb(goal,"g")}</div><div class="sample"><b>Твоя таблиця</b>${tb(s,"y")}</div>
+     <div class="tools"><span style="font-weight:700;align-self:center">Заливка заголовків:</span>
+       ${[["none","без"],["#c9f0ea","бірюзова"],["#ffd9a0","помаранчева"],["#e6dcff","фіолетова"]].map(([v,n])=>`<button data-k="fill" data-v="${v}" class="${s.fill===v?"on":""}">${n}</button>`).join("")}</div>
+     <div class="tools"><span style="font-weight:700;align-self:center">Заголовки:</span><button data-k="bold" data-v="${!s.bold}" class="${s.bold?"on":""}">Ж жирний</button>
+       <span style="font-weight:700;align-self:center;margin-left:6px">Вирівнювання:</span>${[["left","ліворуч"],["center","по центру"],["right","праворуч"]].map(([v,n])=>`<button data-k="align" data-v="${v}" class="${s.align===v?"on":""}">${n}</button>`).join("")}</div>
+     <div class="tools"><span style="font-weight:700;align-self:center">Межі:</span>${[["thin","тонкі"],["thick","товсті"]].map(([v,n])=>`<button data-k="border" data-v="${v}" class="${s.border===v?"on":""}">${n}</button>`).join("")}</div>
+     <div class="row"><button class="btn" id="ck">Перевірити ✔</button></div><div class="fb" id="fb"></div></div>`;
+    el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k; let v=b.dataset.v; if(k==="bold")v=v==="true"; s[k]=v; draw();});
+    el.querySelector("#ck").onclick=()=>{const fb=el.querySelector("#fb"); const wrong=Object.keys(goal).filter(k=>goal[k]!==s[k]);
+      const names={fill:"заливку",bold:"накреслення",align:"вирівнювання",border:"межі"};
+      if(!wrong.length){fb.className="fb ok";fb.textContent="✓ Точно як на зразку!";setTimeout(()=>done(m),600)}
+      else{m++;fb.className="fb no";fb.textContent="✗ Порівняй зі зразком: перевір "+wrong.map(k=>names[k]).join(", ")+"."}};
+  } draw();
+ },
+ fill(T,el,done){
+  let m=0, stage=0;
+  el.innerHTML=`<div class="task fill"><h3>Перенеси дані з тексту в таблицю</h3><div style="overflow:auto"><table class="t"><tr>${T.head.map(h=>`<th>${h}</th>`).join("")}</tr>${T.rows.map((r,ri)=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map((v,ci)=>`<td><input data-r="${ri}" data-c="${ci+1}" inputmode="numeric" autocomplete="off"></td>`).join("")}</tr>`).join("")}</table></div>
+   <div class="row"><button class="btn" id="ck">Перевірити ✔</button></div><div class="fb" id="fb"></div><div id="ex"></div></div>`;
+  const norm=v=>v.replace(/\s/g,"").replace(/^\+/,"").replace("−","-").replace("–","-");
+  el.querySelector("#ck").onclick=()=>{ let bad=0; el.querySelectorAll("input").forEach(i=>{const ok=norm(i.value)===T.rows[+i.dataset.r][+i.dataset.c]; i.classList.toggle("good",ok); i.classList.toggle("bad",!ok); if(!ok)bad++;});
+    const fb=el.querySelector("#fb"); if(bad){m++;fb.className="fb no";fb.textContent=`✗ Помилок: ${bad}. Перечитай текст уважно (кнопка «Перечитати теорію»).`; return}
+    fb.className="fb ok"; fb.textContent="✓ Таблицю заповнено правильно!"; el.querySelector("#ck").disabled=true;
+    const E=T.extra; el.querySelector("#ex").innerHTML=`<h3 style="margin-top:12px">📊 А тепер скористайся таблицею: ${E.q}</h3><div class="opts">${E.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>`;
+    el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(+b.dataset.i===E.a){b.classList.add("good");setTimeout(()=>done(m),600)} else {m++;b.classList.add("bad")} });
+  };
+ },
+ boss(T,el,done){
+  let m=0,k=0; const Q=T.quiz;
+  function q(){
+    if(k>=Q.length)return g();
+    const [t,o,a]=Q[k];
+    el.innerHTML=`<div class="task"><h3>Питання ${k+1} з ${Q.length+T.guess.length}: ${t}</h3><div class="opts">${o.map((x,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(1040+i)}) ${x}</button>`).join("")}</div><div class="fb" id="fb"></div></div>`;
+    el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(+b.dataset.i===a){b.classList.add("good");setTimeout(()=>{k++;q()},500)} else {m++;b.classList.add("bad");el.querySelector("#fb").className="fb no";el.querySelector("#fb").textContent="✗ Спробуй ще раз."} });
+  }
+  let gi=0;
+  function g(){
+    if(gi>=T.guess.length)return done(m);
+    const [t,w]=T.guess[gi]; const n=Q.length+gi+1;
+    el.innerHTML=`<div class="task"><h3>Питання ${n} з ${Q.length+T.guess.length} · Відгадай слово</h3><p>${t} <span class="pg">📖 ${PAGE}</span></p>
+      <p>Слово з <b>${w.length}</b> літер, починається на <b>«${w[0]}»</b>.</p><div class="guess"><input id="gw" autocomplete="off" placeholder="${w[0]}…"><button class="btn" id="ok">Перевірити</button></div><div class="fb" id="fb"></div></div>`;
+    const go=()=>{ const v=$("#gw").value.trim().toUpperCase().replace(/['ʼ`]/g,"’"); const fb=el.querySelector("#fb");
+      if(v===w){fb.className="fb ok";fb.textContent="✓ Так!";setTimeout(()=>{gi++;g()},600)} else {m++;fb.className="fb no";fb.textContent="✗ Не те слово. Знайди відповідь у підручнику."} };
+    $("#ok").onclick=go; $("#gw").addEventListener("keydown",e=>{if(e.key==="Enter")go()}); $("#gw").focus();
+  }
+  q();
+ }
+};
+/* ======== СТАРТ ======== */
+S=load(); head(); if(S.name) map(); else start();
+detectServer().then(ok=>{ ONLINE=ok; setNet(ok); applyLesson(); if(ok){ sync(); listenLesson(); if(S.name){ isAway=true; goBack(); } setInterval(()=>{ if(S.name)push(); },10000); } });
+}catch(err){document.getElementById('view').innerHTML='<div class="card"><h2>Не вдалося запустити урок</h2><p>Відкрийте файл у браузері (Chrome, Safari).</p><p style="color:#999;font-size:13px">'+String(err).replace(/</g,'&lt;')+'</p></div>';}
+</script>
+</body>
+</html>
